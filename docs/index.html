@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BlueMart Retail Analytics – Executive Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+<style>
+:root { color-scheme: light; --navy:#1e3a5f; --blue:#2563eb; --teal:#0f766e; --grey:#64748b; --line:#e2e8f0; --bg:#f5f7fa; --text:#0f172a; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: "Segoe UI", Arial, sans-serif; background:var(--bg); color:var(--text); }
+header { background:var(--navy); color:#fff; padding:28px 40px; }
+header h1 { margin:0 0 6px; font-size:26px; font-weight:600; }
+header .period { font-size:13px; opacity:.8; margin-bottom:10px; }
+header p { margin:0; font-size:15px; opacity:.9; }
+main { padding:24px 40px 48px; max-width:1400px; margin:0 auto; }
+h2 { font-size:18px; font-weight:600; color:var(--navy); margin:36px 0 6px; }
+.sub { color:var(--grey); font-size:13px; margin:0 0 16px; }
+.kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:16px; margin-top:20px; }
+.kpi { background:#fff; border:1px solid var(--line); border-radius:10px; padding:18px; }
+.kpi .label { font-size:12px; color:var(--grey); text-transform:uppercase; letter-spacing:.04em; }
+.kpi .value { font-size:24px; font-weight:600; margin-top:6px; }
+.summary { background:#fff; border:1px solid var(--line); border-radius:10px; padding:20px 24px; }
+.summary ol { margin:0; padding-left:20px; }
+.summary li { margin:8px 0; font-size:15px; line-height:1.5; }
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:18px 20px; }
+.card h3 { font-size:15px; font-weight:600; margin:0 0 4px; }
+.card .meta { font-size:12px; color:var(--grey); margin-bottom:10px; }
+.chart-box { position:relative; height:300px; }
+.finding { font-size:14px; margin:10px 0 0; line-height:1.5; }
+.meaning { font-size:13px; color:var(--grey); margin:6px 0 0; line-height:1.5; }
+.tag { display:inline-block; font-size:11px; color:var(--blue); background:#eff6ff; padding:2px 8px; border-radius:10px; margin-bottom:8px; }
+.toolbar { display:flex; gap:10px; align-items:center; justify-content:flex-end; margin-top:12px; }
+.seg button { border:1px solid var(--line); background:#fff; padding:6px 14px; font-size:13px; cursor:pointer; color:var(--grey); }
+.seg button:first-child { border-radius:6px 0 0 6px; }
+.seg button:last-child { border-radius:0 6px 6px 0; }
+.seg button.on { background:var(--blue); color:#fff; border-color:var(--blue); }
+.reset { border:1px solid var(--line); background:#fff; padding:6px 14px; border-radius:6px; font-size:13px; cursor:pointer; color:var(--navy); }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); }
+th { color:var(--grey); font-weight:600; font-size:12px; text-transform:uppercase; }
+td.num, th.num { text-align:right; }
+.takeaways { background:var(--navy); color:#fff; border-radius:10px; padding:22px 26px; }
+.takeaways ol { margin:0; padding-left:20px; }
+.takeaways li { margin:8px 0; line-height:1.5; font-size:15px; }
+.footer { margin-top:32px; font-size:12px; color:var(--grey); }
+@media (max-width: 860px) { .grid2 { grid-template-columns:1fr; } header, main { padding-left:18px; padding-right:18px; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>BlueMart Retail Analytics</h1>
+  <div class="period">Reporting period: 1 January 2021 – 31 October 2025 &nbsp;|&nbsp; Inventory snapshot: 31 October 2025</div>
+  <p>Executive view of sales, estimated gross profit, product mix, stores, channels and inventory priorities.</p>
+</header>
+
+<main>
+
+<!-- KPI CARDS -->
+<section class="kpis" id="kpis"></section>
+
+<!-- EXECUTIVE SUMMARY -->
+<h2>Executive Summary</h2>
+<p class="sub">What management needs to know</p>
+<div class="summary">
+  <ol>
+    <li>Electronics is the largest category, contributing about 56% of sales and 56% of estimated gross profit.</li>
+    <li>Batteries, Cables and Chargers are the three highest-contributing subcategories by estimated gross profit.</li>
+    <li>Dubai contributes about 36% of recorded sales. City assignments were expanded for this portfolio dataset, so city comparisons are illustrative.</li>
+    <li>Store is the largest individual channel; digital channels combined contribute more sales than Store alone.</li>
+    <li>Some store-product combinations have stronger recent demand and below-median stock on hand.</li>
+    <li>No store-product record is below its reorder point. A relative watchlist flags 1,974 combinations with above-median 90-day demand and below-median stock; 591 had no sales in that window.</li>
+  </ol>
+</div>
+
+<!-- KEY BUSINESS INSIGHTS -->
+<h2>Key Business Insights</h2>
+<p class="sub">Sales and estimated gross profit across categories, products, stores, cities and channels</p>
+<div class="grid2">
+
+  <div class="card">
+    <span class="tag">Category</span>
+    <h3>Sales and estimated gross profit by category</h3>
+    <div class="meta">Switch between sales and profit</div>
+    <div class="chart-box"><canvas id="catChart"></canvas></div>
+    <div class="toolbar">
+      <div class="seg">
+        <button id="btnSales" class="on" onclick="setMetric('sales')">Sales</button><button id="btnProfit" onclick="setMetric('profit')">Est. gross profit</button>
+      </div>
+      <button class="reset" onclick="resetAll()">Reset View</button>
+    </div>
+    <p class="finding"><strong>Finding:</strong> Electronics generated the highest sales (about 40.8M) and estimated gross profit (about 11.8M).</p>
+    <p class="meaning"><strong>Business meaning:</strong> Electronics is the largest contributor to sales value and estimated gross profit.</p>
+  </div>
+
+  <div class="card">
+    <span class="tag">Product</span>
+    <h3>Top 10 subcategories by estimated gross profit</h3>
+    <div class="meta">Estimated gross profit</div>
+    <div class="chart-box"><canvas id="profitChart"></canvas></div>
+    <p class="finding"><strong>Finding:</strong> Batteries (about 3.96M), Cables (about 3.39M) and Chargers (about 2.31M) lead by estimated gross profit.</p>
+    <p class="meaning"><strong>Business meaning:</strong> A small group of subcategories contributes a large share of estimated gross profit.</p>
+  </div>
+
+  <div class="card">
+    <span class="tag">Store</span>
+    <h3>Top 10 stores by sales</h3>
+    <div class="meta">Total sales</div>
+    <div class="chart-box"><canvas id="storeChart"></canvas></div>
+    <p class="finding"><strong>Finding:</strong> The top 10 stores each recorded between about 1.48M and 1.50M in sales over the full period.</p>
+    <p class="meaning"><strong>Business meaning:</strong> The leading stores have similar cumulative sales; this does not establish equal productivity without store size and trading-day context.</p>
+  </div>
+
+  <div class="card">
+    <span class="tag">Location</span>
+    <h3>Sales by city</h3>
+    <div class="meta">Total sales</div>
+    <div class="chart-box"><canvas id="cityChart"></canvas></div>
+    <p class="finding"><strong>Finding:</strong> Dubai leads with about 26.3M in sales, followed by Abu Dhabi (about 14.7M) and Sharjah (about 11.7M).</p>
+    <p class="meaning"><strong>Business meaning:</strong> Dubai has the highest recorded sales in this prepared dataset; city-level results are illustrative.</p>
+  </div>
+
+  <div class="card" style="grid-column: 1 / -1;">
+    <span class="tag">Channel</span>
+    <h3>Sales by channel</h3>
+    <div class="meta">Total sales</div>
+    <div class="chart-box" style="height:260px;"><canvas id="channelChart"></canvas></div>
+    <p class="finding"><strong>Finding:</strong> Store is the largest individual channel at about 30.2M. Website, MobileApp, Amazon.ae and Noon together contribute about 58.7% of sales.</p>
+    <p class="meaning"><strong>Business meaning:</strong> Store is the largest single channel, while digital channels combined contribute the majority of recorded sales.</p>
+  </div>
+
+</div>
+
+<!-- AD HOC INSIGHTS -->
+<h2>Additional Management Insights</h2>
+<p class="sub">Products to watch for stock and profit</p>
+<div class="grid2">
+
+  <div class="card">
+    <span class="tag">Inventory</span>
+    <h3>Inventory watchlist by recent demand and stock</h3>
+    <div class="meta">Trailing 90-day sales (3 Aug–31 Oct 2025) against the 31 Oct 2025 inventory snapshot</div>
+    <div class="chart-box" style="height:200px;"><canvas id="stockChart"></canvas></div>
+    <p class="finding"><strong>Finding:</strong> 1,974 store-product records combine above-median 90-day unit sales with below-median stock on hand. Another 591 records had no sales during the 90-day window; zero records were below reorder point.</p>
+    <p class="meaning"><strong>Business implication:</strong> Treat the 1,974 records as a relative review queue, not confirmed stockout risk. Review the 591 no-sale records for potentially slow-moving inventory.</p>
+  </div>
+
+  <div class="card">
+    <span class="tag">Profit</span>
+    <h3>High sales, below-median estimated gross profit SKUs</h3>
+    <div class="meta">SKUs with above-median sales and below-median estimated gross profit</div>
+    <table>
+      <thead><tr><th>Product</th><th class="num">Sales</th><th class="num">Est. gross profit</th></tr></thead>
+      <tbody>
+        <tr><td>Household – Paper Products 1028</td><td class="num">321,556</td><td class="num">58,348</td></tr>
+        <tr><td>Personal Care – Soap 1156</td><td class="num">279,936</td><td class="num">53,766</td></tr>
+        <tr><td>Grocery – Pasta 1196</td><td class="num">240,534</td><td class="num">56,562</td></tr>
+        <tr><td>Grocery – Rice 1121</td><td class="num">252,179</td><td class="num">36,237</td></tr>
+        <tr><td>Household – Cleaning Supplies 1179</td><td class="num">225,473</td><td class="num">59,049</td></tr>
+        <tr><td>Grocery – Canned Goods 1029</td><td class="num">221,386</td><td class="num">53,296</td></tr>
+        <tr><td>Grocery – Spices 1128</td><td class="num">210,567</td><td class="num">53,687</td></tr>
+        <tr><td>Dairy – Cream 1015</td><td class="num">216,990</td><td class="num">53,024</td></tr>
+      </tbody>
+    </table>
+    <p class="finding" style="margin-top:12px;"><strong>Finding:</strong> Eight SKUs have above-median sales but below-median estimated gross profit; this is not a gross-margin measure.</p>
+    <p class="meaning"><strong>Business implication:</strong> These SKUs exceed the median in sales value but fall below the median in total estimated gross profit.</p>
+  </div>
+
+</div>
+
+<!-- PRODUCT AND SALES VIEW -->
+<h2>Product and Sales View</h2>
+<p class="sub">Sales and estimated gross profit across the leading subcategories</p>
+<div class="card">
+  <div class="chart-box" style="height:320px;"><canvas id="subChart"></canvas></div>
+  <p class="finding"><strong>Finding:</strong> Batteries, Cables, Chargers and Mobile Accessories are the four largest subcategories by both sales and estimated gross profit.</p>
+</div>
+
+<!-- SALES TREND -->
+<h2>Sales Performance Over Time</h2>
+<p class="sub">Monthly recorded sales value across the reporting period</p>
+<div class="card">
+  <div class="chart-box" style="height:320px;"><canvas id="monthlySalesChart"></canvas></div>
+  <p class="finding"><strong>Finding:</strong> Monthly sales varied across the period. The highest recorded month was January 2024 (about 2.19M); the lowest was September 2023 (about 0.72M).</p>
+  <p class="meaning"><strong>Business meaning:</strong> The monthly pattern identifies periods for further investigation; this analysis does not establish seasonality or explain the causes of peaks and troughs.</p>
+</div>
+
+<!-- MANAGEMENT TAKEAWAYS -->
+<h2>Management Takeaways</h2>
+<div class="takeaways">
+  <ol>
+    <li><strong>What is happening:</strong> Sales value is about 73.2M with about 21.1M estimated gross profit, an estimated gross margin of roughly 28.8%.</li>
+    <li><strong>Why it matters:</strong> Electronics contributes more than half of sales and estimated gross profit, so its performance strongly affects the total result.</li>
+    <li><strong>Where estimated gross profit is concentrated:</strong> Batteries, Cables and Chargers together account for about 45.8% of estimated gross profit.</li>
+    <li><strong>Where sales are concentrated:</strong> Dubai and the physical store channel are the largest parts of the business.</li>
+    <li><strong>What to watch:</strong> 1,974 store-product records combine above-median 90-day demand with below-median stock; 591 had no recent sales. Eight high-selling products earn below-median profit.</li>
+  </ol>
+</div>
+
+<div class="footer">Sales period: 1 January 2021–31 October 2025. Inventory snapshot: 31 October 2025. Inventory demand is compared at store–SKU grain over the trailing 90 days. Estimated gross profit is sales value less product cost; it excludes operating expenses and is not net profit. The source does not specify a currency; all amounts are source-data units. The sales file has sales-line rows, not a transaction ID. Store city assignments were expanded to six UAE cities for this portfolio dataset; city comparisons are illustrative.</div>
+
+</main>
+
+<script>
+const fmtM = v => (v/1e6).toFixed(2) + "M";
+const fmtN = v => v.toLocaleString("en-US");
+const navy="#1e3a5f", blue="#2563eb", teal="#0f766e", light="#94a3b8";
+
+const cats = ["Electronics","Household","Personal Care","Grocery","Snacks","Dairy","Beverages"];
+const catSales = [40790950.89,8190735.92,8181799.29,5564702.41,4321275.25,4238161.64,1922157.59];
+const catProfit = [11848265.14,2360418.07,2115959.34,1661022.56,1299444.11,1237884.73,574416.61];
+
+const subs = ["Batteries","Cables","Chargers","Mobile Accessories","Cleaning Supplies","Paper Products","Toothpaste","Skincare","Canned Goods","Detergent"];
+const subSales = [12530863.56,11490862.59,9227916.96,7541307.78,3138214.56,2745043.37,2403497.14,2424275.35,1375868.80,1330233.96];
+const subProfit = [3961439.04,3393750.71,2311019.26,2182056.13,898445.37,743314.52,655592.68,551642.10,449469.99,427244.32];
+
+const stores = ["Store 41","Store 11","Store 49","Store 44","Store 04","Store 37","Store 35","Store 08","Store 17","Store 19"];
+const storeSales = [1500094.91,1495245.74,1494703.15,1493356.50,1492536.75,1489346.54,1486546.13,1486405.93,1484028.19,1481028.59];
+
+const cities = ["Dubai","Abu Dhabi","Sharjah","Ajman","Al Ain","Ras Al Khaimah"];
+const citySales = [26296423.49,14662347.04,11675602.53,7389269.20,7296473.58,5889667.15];
+
+const channels = ["Store","Website","MobileApp","Amazon.ae","Noon"];
+const channelSales = [30227603.54,20299836.60,13097435.70,6470717.92,3114189.23];
+const months = ["2021-01", "2021-02", "2021-03", "2021-04", "2021-05", "2021-06", "2021-07", "2021-08", "2021-09", "2021-10", "2021-11", "2021-12", "2022-01", "2022-02", "2022-03", "2022-04", "2022-05", "2022-06", "2022-07", "2022-08", "2022-09", "2022-10", "2022-11", "2022-12", "2023-01", "2023-02", "2023-03", "2023-04", "2023-05", "2023-06", "2023-07", "2023-08", "2023-09", "2023-10", "2023-11", "2023-12", "2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06", "2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12", "2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06", "2025-07", "2025-08", "2025-09", "2025-10"];
+const monthlySales = [1980260.06, 1985618.84, 830610.94, 1205290.58, 1714872.08, 1102448.76, 1593500.17, 1534914.44, 743017.49, 746654.89, 880963.22, 1010790.03, 1975515.34, 1670850.7, 744344.15, 1496533.15, 1272515.5, 1047882.41, 1551056.51, 1597754.29, 762628.04, 832061.6, 802755.82, 1147061.74, 2014695.08, 1655498.63, 995092.53, 1396463.52, 1114112.14, 1124356.88, 1401382.51, 1452965.16, 722727.15, 804104.01, 794452.48, 1099200.26, 2189798.22, 1812283.81, 1330568.12, 1200399.59, 1127492.38, 1176729.44, 1571128.5, 1553422.98, 755062.64, 802670.08, 807959.95, 1013185.51, 2021715.49, 1744411.75, 1583157.94, 743263.66, 1137610.56, 1210872.99, 1526375.88, 1574254.85, 751052.06, 771415.49];
+
+// KPIs (computed from the notebook's totals)
+const totSales = catSales.reduce((a,b)=>a+b,0);
+const totProfit = catProfit.reduce((a,b)=>a+b,0);
+const salesLines = 641798;
+const kpis = [
+  ["Total Sales", fmtM(totSales)],
+  ["Estimated Gross Profit", fmtM(totProfit)],
+  ["Estimated Gross Margin", (totProfit/totSales*100).toFixed(1)+"%"],
+  ["Average Sales per Line", (totSales/salesLines).toFixed(2)],
+  ["Average Estimated Gross Profit per Line", (totProfit/salesLines).toFixed(2)],
+  ["Sales Lines", fmtN(salesLines)],
+  ["Stores", "50"],
+  ["Products (SKUs)", "200"],
+  ["Cities", "6"]
+];
+document.getElementById("kpis").innerHTML = kpis.map(([l,v]) =>
+  `<div class="kpi"><div class="label">${l}</div><div class="value">${v}</div></div>`).join("");
+
+const axis = { grid:{color:"#eef2f6"}, ticks:{ callback: v => fmtM(v) } };
+const tip = { callbacks: { label: c => " " + fmtN(Math.round(c.parsed.x ?? c.parsed.y)) } };
+Chart.defaults.font.family = "'Segoe UI', Arial, sans-serif";
+Chart.defaults.color = "#475569";
+
+let catChart;
+let metric = "sales";
+function setMetric(m){
+  metric = m;
+  document.getElementById("btnSales").classList.toggle("on", m==="sales");
+  document.getElementById("btnProfit").classList.toggle("on", m==="profit");
+  catChart.data.datasets[0].data = m==="sales" ? catSales : catProfit;
+  catChart.data.datasets[0].backgroundColor = m==="sales" ? navy : teal;
+  catChart.data.datasets[0].label = m==="sales" ? "Sales" : "Estimated gross profit";
+  catChart.update();
+}
+function resetAll(){ setMetric("sales"); }
+
+catChart = new Chart(document.getElementById("catChart"), {
+  type:"bar",
+  data:{ labels:cats, datasets:[{ label:"Sales", data:catSales, backgroundColor:navy, borderRadius:4 }]},
+  options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false}, tooltip:tip }, scales:{ y:axis, x:{grid:{display:false}} } }
+});
+
+const hbar = (id, labels, data, color) => new Chart(document.getElementById(id), {
+  type:"bar",
+  data:{ labels, datasets:[{ data, backgroundColor:color, borderRadius:4 }]},
+  options:{ indexAxis:"y", responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false}, tooltip:tip }, scales:{ x:axis, y:{grid:{display:false}} } }
+});
+hbar("profitChart", subs, subProfit, teal);
+hbar("storeChart", stores, storeSales, blue);
+new Chart(document.getElementById("subChart"), {
+  type:"bar",
+  data:{ labels:subs, datasets:[
+    { label:"Sales", data:subSales, backgroundColor:blue, borderRadius:3 },
+    { label:"Estimated gross profit", data:subProfit, backgroundColor:teal, borderRadius:3 }
+  ]},
+  options:{ indexAxis:"y", responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:true, position:"bottom"}, tooltip:tip },
+    scales:{ x:axis, y:{grid:{display:false}} }
+  }
+});
+
+const cityOpts = { responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false}, tooltip:tip }, scales:{ x:{grid:{display:false}}, y:axis } };
+new Chart(document.getElementById("cityChart"), { type:"bar", data:{ labels:cities, datasets:[{ data:citySales, backgroundColor:blue, borderRadius:4 }]}, options:cityOpts });
+
+const chOpts = { responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false}, tooltip:tip }, scales:{ x:{grid:{display:false}}, y:axis } };
+new Chart(document.getElementById("channelChart"), { type:"bar", data:{ labels:channels, datasets:[{ data:channelSales, backgroundColor:navy, borderRadius:4 }]}, options:chOpts });
+
+new Chart(document.getElementById("monthlySalesChart"), {
+  type:"line",
+  data:{ labels:months, datasets:[{ label:"Monthly sales", data:monthlySales, borderColor:blue, backgroundColor:"rgba(37,99,235,.10)", fill:true, tension:.25, pointRadius:2, pointHoverRadius:5 }]},
+  options:{ responsive:true, maintainAspectRatio:false, interaction:{mode:"index",intersect:false}, plugins:{ legend:{display:false}, tooltip:{callbacks:{label:c=>" "+fmtN(Math.round(c.parsed.y))}} }, scales:{ y:{beginAtZero:true,grid:{color:"#eef2f6"},ticks:{callback:v=>fmtM(v)}}, x:{grid:{display:false},ticks:{maxTicksLimit:12,maxRotation:0}} } }
+});
+
+new Chart(document.getElementById("stockChart"), {
+  type:"doughnut",
+  data:{ labels:["Above-median 90-day demand + below-median stock","No sales in trailing 90 days","Other store-SKU records"], datasets:[{ data:[1974, 591, 8735-1974-591], backgroundColor:[blue,teal,"#e2e8f0"], borderWidth:0 }]},
+  options:{ responsive:true, maintainAspectRatio:false, cutout:"65%", plugins:{ legend:{position:"right"}, tooltip:{ callbacks:{ label: c => " " + fmtN(c.parsed) + " records" } } } }
+});
+</script>
+</body>
+</html>
