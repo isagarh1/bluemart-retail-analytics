@@ -2,7 +2,7 @@
 
 **A retail analytics case study covering sales performance, estimated gross profit, product mix, store and city contribution, channel mix, and inventory prioritisation.**
 
-[Business findings](BUSINESS_FINDINGS.md) · [Interactive dashboard source](docs/index.html) · [Jupyter analysis](notebooks/BlueMart_Retail_Analytics.ipynb) · [Data dictionary](data_dictionary.md)
+[Business findings](BUSINESS_FINDINGS.md) · 🌐 [View Live Interactive Dashboard](https://isagarh1.github.io/bluemart-retail-analytics/) · [Jupyter analysis](notebooks/BlueMart_Retail_Analytics.ipynb) · [Data dictionary](data_dictionary.md)
 
 > **Project brief:** How can a multi-location retailer understand where sales and estimated gross profit are generated, which products and channels matter most, and which store–SKU inventory combinations deserve management attention?
 
