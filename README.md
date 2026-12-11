@@ -134,6 +134,3 @@ Open `notebooks/BlueMart_Retail_Analytics.ipynb` and run the cells from top to b
 4. Select branch **`main`** and folder **`/docs`**, then save.
 5. After deployment, open the Pages URL shown in Settings → Pages. Add that URL to the link row at the top of this README so visitors can open the live dashboard directly.
 
-## Before making the repository public
-
-Confirm that you have permission to publish the supplied data. If redistribution is not permitted, remove the raw CSV files and replace them with a permitted sample or a documented data-generation script. Do not publish confidential or personally identifying information.
